@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulador Visual · Turnos Bancarios</title>
+  <!-- CheerpJ 5: máquina virtual de Java en WebAssembly que ejecuta el JAR de Swing -->
+  <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; }
+    body { display: flex; flex-direction: column; font: 14px/1.4 system-ui, sans-serif; background: #f3f5f9; }
+    header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+             padding: 6px 16px; background: #1d3557; color: #fff; flex-wrap: wrap; }
+    header h1 { margin: 0; font-size: 15px; font-weight: 600; }
+    header small { font-size: 12px; color: #c8d3e6; }
+    header a { color: #c8d3e6; }
+    /* El área del simulador ocupa todo el resto de la ventana: Java la ve como su "pantalla" */
+    #pantalla { flex: 1; min-height: 0; position: relative; }
+    #estado { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+              color: #1f2937; font-size: 15px; text-align: center; padding: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sistema Simulador de Turnos Bancarios · Simulador Visual</h1>
+    <small>Proyecto académico de Estructura de Datos · Built with
+      <a href="https://cheerpj.com" target="_blank" rel="noopener">CheerpJ</a></small>
+  </header>
+  <div id="pantalla">
+    <div id="estado">Cargando la máquina virtual de Java…<br>La primera vez puede tardar unos segundos.</div>
+  </div>
+
+  <script type="module">
+    const pantalla = document.getElementById("pantalla");
+    const estado = document.getElementById("estado");
+    try {
+      await cheerpjInit({ version: 8 });          // El JAR está compilado para Java 8
+      estado.remove();
+      // -1, -1: el área de Java ocupa todo el contenedor (ancho y alto de la ventana)
+      cheerpjCreateDisplay(-1, -1, pantalla);
+      // "/app" es la raíz del servidor vista desde Java. La carpeta de esta página se
+      // calcula sola: funciona en la raíz del dominio o en /nombre-del-repositorio/.
+      const carpeta = location.pathname.replace(/[^/]*$/, "");
+      await cheerpjRunJar("/app" + carpeta + "SimuladorBancoGUI.jar");
+    } catch (e) {
+      estado.textContent = "No se pudo iniciar el simulador: " + e;
+      pantalla.appendChild(estado);
+      console.error(e);
+    }
+  </script>
+</body>
+</html>
